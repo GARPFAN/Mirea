@@ -11,7 +11,7 @@ function bikinibottom(r::Robot)
     end
     return x,y
 end
-#inverse(side::HorizonSide)=HorizonSide(mod(Int64(side)+2,4))
+inverse(side::HorizonSide)=HorizonSide(mod(Int64(side)+2,4))
 #заливка строки
 function move!!(r,side)
     putmarker!(r)
@@ -53,3 +53,52 @@ function bucket(r::Robot)
         move!!(r,Nord)
     end
 end
+
+#движение до упора с выводом кол-ва шагов
+function move_to_border(r,side,n::Int)
+    n=0
+    while !isborder(r,side)
+        move!(r,side)
+        n+=1
+    end
+    return n
+end
+
+
+#попытка подв подвинуться в сторону
+function try_move!(r,side)
+    if !isborder(r,side)
+        move!(r,side)
+        return true
+    else return false
+    end
+end
+
+#движение на заданное кол-во шагов
+function moven!(r,side,n)
+    for i in 1:n
+        move!(r,side)
+    end
+end
+
+
+#обход препятствия
+function move_ninja!(r,side)
+    n=1
+    vbok=HorizonSide(mod(Int64(side)-1,4))
+    try_move!(r,side)
+    return true
+    while isborder(r,side)
+        moven!(r,vbok,n)
+        n+=1
+        if isborder(r,vbok)
+            return false
+            break
+        end
+        vbok=inverse(vbok)
+        try_move!(r,side)
+    end
+end
+
+
+

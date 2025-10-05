@@ -22,8 +22,10 @@ function move!!(r,side)
         putmarker!(r)
     end
 end
+
+
 #возврат на начало
-function turnbase(r::Robot,x=Int,y=Int)
+function turnbase(r::Robot,x::Int,y::Int)
     while isborder(r,West)==false
         move!(r,West)
     end
@@ -42,19 +44,19 @@ function bucket(r::Robot)
     while !isborder(r,Ost)
         if isborder(r,Nord)
             move!!(r,Sud)
-            move!(r,Ost)
         else
             move!!(r,Nord)
-            move!(r,Ost)
         end
+        move!(r,Ost)
     end
     if isborder(r,Nord)
         move!!(r,Sud)
-    
     else
         move!!(r,Nord)
     end
 end
+
+
 function final1(r::Robot)
     x,y=bikinibottom(r)
     bikinibottom(r)
