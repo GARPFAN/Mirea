@@ -12,14 +12,32 @@ function bikinibottom(r::Robot)
     return x,y
 end
 inverse(side::HorizonSide)=HorizonSide(mod(Int64(side)+2,4))
-#заливка строки
-function move!!(r,side)
-    putmarker!(r)
-    while isborder(r,side)==false
+
+function left(side::HorizonSide)
+    return HorizonSide(mod(Int64(side)+1,4))
+end
+
+function right(side::HorizonSide)
+    return HorizonSide(mod(Int64(side)-1,4))
+end
+
+#движение на заданное кол-во шагов
+function moven!(r,side,n)
+    for i in 1:n
         move!(r,side)
-        putmarker!(r)
     end
 end
+
+# попытка подвинуться в сторону
+function try_move!(r,side)
+    if !isborder(r,side)
+        move!(r,side)
+        return true
+    else 
+        return false
+    end
+end
+
 #возврат на начало
 function turnbase(r::Robot,x=Int,y=Int)
     while isborder(r,West)==false
@@ -54,8 +72,18 @@ function bucket(r::Robot)
     end
 end
 
+#заливка строки
+function move_to_border_paint!(r,side)
+    putmarker!(r)
+    while isborder(r,side)==false
+        move!(r,side)
+        putmarker!(r)
+    end
+end
+
+
 #движение до упора с выводом кол-ва шагов
-function move_to_border(r,side,n::Int)
+function move_to_border!(r,side,n::Int)
     n=0
     while !isborder(r,side)
         move!(r,side)
@@ -65,7 +93,26 @@ function move_to_border(r,side,n::Int)
 end
 
 
-#попытка подв подвинуться в сторону
+function bikinibottom_ninja(r::Robot)
+    x=y=0
+    while move_ninja!(r,West)
+        x+=1
+    end
+    while move_ninja!(r,Sud)
+        y+=1
+    end
+    return x,y
+end
+
+function turnbase_ninja(r::Robot,x=Int,y=Int)
+    for i in range(1,x)
+        move_ninja!(r,Ost)
+    end
+    for i in range(1,y)
+        move_ninja!(r,Nord)
+    end
+end
+
 function try_move!(r,side)
     if !isborder(r,side)
         move!(r,side)
@@ -81,24 +128,58 @@ function moven!(r,side,n)
     end
 end
 
-
-#обход препятствия
+#обход бесконечного препятствия
 function move_ninja!(r,side)
+    function ninja_back!(r,side,n)
+        if n>1 && n%2==0
+                u=n/2 - 1
+                moven!(r,side,u)
+        end
+        if n>1 && n%2==1
+                u=(n ÷ 2)
+                moven!(r,side,u)
+        end
+    end
     n=1
     vbok=HorizonSide(mod(Int64(side)-1,4))
-    try_move!(r,side)
-    return true
     while isborder(r,side)
         moven!(r,vbok,n)
         n+=1
-        if isborder(r,vbok)
+        if !isborder(r,side)
+            move!(r,side)
+            ninja_back!(r,inverse(vbok),n)
+            return true
+        elseif isborder(r,vbok)
+            ninja_back!(r,inverse(vbok),n)
             return false
-            break
         end
         vbok=inverse(vbok)
-        try_move!(r,side)
     end
 end
 
+function move_obhod!(r,side)
+    n=0
+    if !try_move!(r,side)
+        while isborder(r,side)
+            move!(r,left(side))
+            n+=1
+            if isborder(r,left(side)) && isborder(r,side)
+                moven!(r,right(side),n)
+                return false
+            end
+        end
+        move!(r,side)
+        moven!(r,right(side),n)
+    end
+    return true
+end
 
-
+#разворачивает на 180 и возвращает новую сторону движения
+function razvorot!(r,side)
+    move!(r,left(side))
+    return inverse(side)
+end
+function razvorot_right!(r,side)
+    move!(r,right(side))
+    return inverse(side)
+end

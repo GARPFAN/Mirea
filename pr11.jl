@@ -15,7 +15,7 @@ function bikinibottom(r::Robot)
 end
 #inverse(side::HorizonSide)=HorizonSide(mod(Int64(side)+2,4))
 #заливка строки
-function move!!(r,side)
+function move_to_border_paint!(r,side)
     putmarker!(r)
     while isborder(r,side)==false
         move!(r,side)
