@@ -134,8 +134,8 @@ mark_star_cross!(robot) = trace_kross!(
 )
 
 
-r=Robot("32.sit",animate=true)
+# r=Robot("32.sit",animate=true)
 #mark_cross!(r)
 #mark_star_cross!(r)
-steps=mark_x_cross!(r)
-print("steps: $steps")
+#steps=mark_x_cross!(r)
+#print("steps: $steps")
