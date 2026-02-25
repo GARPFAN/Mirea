@@ -54,13 +54,10 @@ function move_obhod!(robot, side::HorizonSide)
 end
 
 function move_obhod!(robot, angle::HorizonAngle)
-    # Пытаемся сделать шаг по первому направлению с обходом
     if move_obhod!(robot, angle.side[1])
-        # Если получилось, пытаемся сделать шаг по второму направлению с обходом
         if move_obhod!(robot, angle.side[2])
             return true
         else
-            # Если второе не получилось, откатываем первое с обходом
             move_obhod!(robot, inverse_side(angle.side[1]))
         end
     end
@@ -85,17 +82,14 @@ function trace_ray!(robot, side; putmarks::Bool)
             putmarks && putmarker!(robot)
             steps += 1
         end
-        # Возврат для HorizonSide через move_obhod! с обратным направлением
         for _ in 1:steps
             move_obhod!(robot, inverse_side(side))
         end
     elseif side isa HorizonAngle
-        # Для диагоналей используем move_obhod! с обходом препятствий
         while move_obhod!(robot, side)
             putmarks && putmarker!(robot)
             steps += 1
         end
-        # Возврат для HorizonAngle через move_obhod! с обратным направлением
         inverse_ang = inverse_angle(side)
         for _ in 1:steps
             move_obhod!(robot, inverse_ang)
@@ -113,7 +107,7 @@ function trace_kross!(robot, ray_directs::Tuple; putmarks::Bool=true)
     return steps
 end
 
-# Частные случаи через обобщённую функцию
+
 mark_cross!(robot) = trace_kross!(robot, (Nord, Sud, West, Ost); putmarks=true)
 mark_x_cross!(robot) = trace_kross!(
     robot,

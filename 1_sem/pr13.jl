@@ -33,20 +33,7 @@ function move!!chess(r::Robot,side::HorizonSide,n::Int)
     n=marker_chess(r,n)
     return n
 end
-function turnbase(r::Robot,x,y)
-    while !isborder(r,West)
-        move!(r,West)
-    end
-    while !isborder(r,Sud)
-        move!(r,Sud)
-    end
-    for i in 1:x
-        move!(r,Ost)
-    end
-    for i in 1:y
-        move!(r,Nord)
-    end
-end
+
 function bucket_chess(r::Robot,n::Int)
     while !isborder(r,Ost)
         if isborder(r,Nord)
@@ -58,16 +45,19 @@ function bucket_chess(r::Robot,n::Int)
         end
     end
     if isborder(r,Nord)
-        n=move!!chess(r,Sud,n)   
+        move!!chess(r,Sud,n)   
     else
-        n=move!!chess(r,Nord,n)
+        move!!chess(r,Nord,n)
     end
 end
+#bikinibottom_chess(r,0)
+#x,y,n=bikinibottom_chess(r,0)
+#move!!chess(r,Nord,n)
 function final3(r::Robot)
     bikinibottom_chess(r,0)
     x,y,n=bikinibottom_chess(r,0)
     bucket_chess(r,n)
-    turnbase(r,x,y)
+    turnbase!(r,x,y)
 
 end
 final3(r)

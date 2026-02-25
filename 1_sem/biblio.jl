@@ -1,3 +1,10 @@
+
+function move_back_by_markers!(r, side)
+    while ismarker(r)
+        move!(r, side)
+    end
+end
+
 #в левый нижний угол с выводом координат начальной точки
 function bikinibottom(r::Robot)
     x=y=0
@@ -39,7 +46,7 @@ function try_move!(r,side)
 end
 
 #возврат на начало
-function turnbase(r::Robot,x=Int,y=Int)
+function turnbase!(r::Robot,x=Int,y=Int)
     while isborder(r,West)==false
         move!(r,West)
     end
@@ -179,6 +186,7 @@ function razvorot!(r,side)
     move!(r,left(side))
     return inverse(side)
 end
+
 function razvorot_right!(r,side)
     move!(r,right(side))
     return inverse(side)

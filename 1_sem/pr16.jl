@@ -12,8 +12,7 @@ function task6()
                 if !ismarker(r)
                     paintAll(r)
                 end
-                back = HorizonSide(mod(dir+2, 4))
-                move!(r, back)
+                move!(r, inverse(side))
             end
         end
     end
